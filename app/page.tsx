@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback } from "react";
 
 type Hand = "グー" | "チョキ" | "パー";
 type Result = "勝ち" | "負け" | "あいこ" | "";
@@ -12,7 +12,11 @@ export default function Home() {
   const [computerHand, setComputerHand] = useState<Hand | null>(null);
   const [result, setResult] = useState<Result>("");
 
-  const playGame = (playerChoice: Hand) => {
+  const [wins, setWins] = useState(0);
+  const [losses, setLosses] = useState(0);
+  const [draws, setDraws] = useState(0);
+
+  const playGame = useCallback((playerChoice: Hand) => {
     setMyHand(playerChoice);
 
     const computerChoice = hands[Math.floor(Math.random() * hands.length)];
@@ -21,17 +25,29 @@ export default function Home() {
     let gameResult: Result = "";
     if (playerChoice === computerChoice) {
       gameResult = "あいこ";
+      setDraws(d => d + 1);
     } else if (
       (playerChoice === "グー" && computerChoice === "チョキ") ||
       (playerChoice === "チョキ" && computerChoice === "パー") ||
       (playerChoice === "パー" && computerChoice === "グー")
     ) {
       gameResult = "勝ち";
+      setWins(w => w + 1);
     } else {
       gameResult = "負け";
+      setLosses(l => l + 1);
     }
     setResult(gameResult);
-  };
+  }, []);
+
+  const resetGame = useCallback(() => {
+    setMyHand(null);
+    setComputerHand(null);
+    setResult("");
+    setWins(0);
+    setLosses(0);
+    setDraws(0);
+  }, []);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100 p-4">
@@ -53,6 +69,15 @@ export default function Home() {
         ))}
       </div>
 
+      <div className="bg-white rounded-lg shadow-md p-6 mb-8 w-full max-w-md text-center">
+        <h2 className="text-2xl font-bold mb-4 text-gray-700">対戦成績</h2>
+        <div className="flex justify-around text-2xl font-semibold">
+          <p className="text-green-600">勝ち: {wins}</p>
+          <p className="text-red-600">負け: {losses}</p>
+          <p className="text-yellow-600">あいこ: {draws}</p>
+        </div>
+      </div>
+
       {myHand && computerHand && (
         <div className="text-3xl font-semibold mb-6 space-y-3 text-gray-800">
           <p>
@@ -66,7 +91,7 @@ export default function Home() {
 
       {result && (
         <p
-          className={`text-6xl font-black ${
+          className={`text-6xl font-black mb-8 ${
             result === "勝ち"
               ? "text-green-600"
               : result === "負け"
@@ -77,6 +102,16 @@ export default function Home() {
           {result}！
         </p>
       )}
+      
+      <button
+        onClick={resetGame}
+        className="px-6 py-3 text-xl font-semibold rounded-lg shadow-md transition-colors duration-300
+                   bg-gray-500 text-white hover:bg-gray-700
+                   focus:outline-none focus:ring-4 focus:ring-gray-400"
+      >
+        リセット
+      </button>
+
     </div>
   );
 }
